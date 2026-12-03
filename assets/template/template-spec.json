@@ -62,7 +62,7 @@
    "text_fields": [
     {
      "id": "LBDPbD0jhX80VVkl",
-     "role": "unclassified",
+     "role": "fixed",
      "placeholder": "Magazine",
      "source_text": "Magazine",
      "x_px": 499.909,
@@ -79,11 +79,12 @@
      "align": "end",
      "lineHeight": 1.4,
      "letterSpacing": 0,
-     "fontWeight": "bold"
+     "fontWeight": "bold",
+     "note": "masthead sub-label"
     },
     {
      "id": "LBdTN693Bk7tHXCm",
-     "role": "unclassified",
+     "role": "fixed",
      "placeholder": "Birthday",
      "source_text": "Birthday",
      "x_px": 72.529,
@@ -100,12 +101,13 @@
      "align": "center",
      "lineHeight": 1.4,
      "letterSpacing": 0,
-     "fontWeight": "ultrabold"
+     "fontWeight": "ultrabold",
+     "note": "masthead"
     },
     {
      "id": "LBjh28816RZvwYkW",
-     "role": "unclassified",
-     "placeholder": "Woman of the Year\n",
+     "role": "customer-field",
+     "placeholder": "Woman of the Year",
      "source_text": "Woman of the Year\n",
      "x_px": 35.007,
      "y_px": 672.585,
@@ -121,12 +123,13 @@
      "align": "start",
      "lineHeight": 0.96,
      "letterSpacing": 0,
-     "fontWeight": "ultrabold"
+     "fontWeight": "ultrabold",
+     "note": "cover line"
     },
     {
      "id": "LB6NpkQSkLQYZ4nJ",
-     "role": "unclassified",
-     "placeholder": "21  BirthdayEdition",
+     "role": "customer-field",
+     "placeholder": "21  Birthday\nEdition",
      "source_text": "21  BirthdayEdition",
      "x_px": 593.294,
      "y_px": 657.434,
@@ -142,11 +145,12 @@
      "align": "center",
      "lineHeight": 0.96,
      "letterSpacing": 0,
-     "fontWeight": "ultrabold"
+     "fontWeight": "ultrabold",
+     "note": "age + edition line"
     },
     {
      "id": "LBP6WN1F8ZLxvQdY",
-     "role": "unclassified",
+     "role": "customer-field",
      "placeholder": "July\n2025",
      "source_text": "July\n2025",
      "x_px": 35.007,
@@ -162,12 +166,13 @@
      "color": "#ffe959",
      "align": "center",
      "lineHeight": 1.11,
-     "letterSpacing": 0.131
+     "letterSpacing": 0.131,
+     "note": "month and year on the cover"
     },
     {
      "id": "LBtChl789rjMPkMN",
-     "role": "unclassified",
-     "placeholder": "Top 10 Reasons... she is the best ",
+     "role": "customer-field",
+     "placeholder": "Top 10 Reasons... she is the best",
      "source_text": "Top 10 Reasons... she is the best ",
      "x_px": 35.007,
      "y_px": 472.958,
@@ -182,7 +187,8 @@
      "color": "#ffe959",
      "align": "start",
      "lineHeight": 1.12,
-     "letterSpacing": 0
+     "letterSpacing": 0,
+     "note": "cover teaser"
     }
    ],
    "decor": [
@@ -235,7 +241,7 @@
    "text_fields": [
     {
      "id": "LBgY23bZ9XdvctV1",
-     "role": "unclassified",
+     "role": "fixed",
      "placeholder": "Happy Birthday",
      "source_text": "Happy Birthday",
      "x_px": 152.667,
@@ -256,8 +262,8 @@
     },
     {
      "id": "LBl64tJTKWVf16Nm",
-     "role": "unclassified",
-     "placeholder": "Name Birthday Person",
+     "role": "customer-field",
+     "placeholder": "Naam van de jarige",
      "source_text": "Name Birthday Person",
      "x_px": 247.7,
      "y_px": 927.826,
@@ -273,12 +279,13 @@
      "align": "center",
      "lineHeight": 1,
      "letterSpacing": -0.062,
-     "fontStyle": "italic"
+     "fontStyle": "italic",
+     "note": "name"
     },
     {
      "id": "LBWmfT2g2dN08Nw2",
-     "role": "unclassified",
-     "placeholder": "27   November  2004",
+     "role": "customer-field",
+     "placeholder": "27 november 2004",
      "source_text": "27   November  2004",
      "x_px": 232.408,
      "y_px": 871.732,
@@ -294,7 +301,8 @@
      "align": "center",
      "lineHeight": 0.8,
      "letterSpacing": -0.062,
-     "fontStyle": "italic"
+     "fontStyle": "italic",
+     "note": "date of birth"
     }
    ],
    "decor": [

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import InlineText from "./InlineText";
 import {
   cellKey,
   customerText,
@@ -24,6 +25,25 @@ export type PageContent = {
   /** Keyed by slot id, or `slotId:cell` for one cell of a grid. */
   photos?: Record<string, string>;
   texts?: Record<string, string>;
+};
+
+/**
+ * Turns the canvas into the editor.
+ *
+ * The customer edits on the page itself rather than in a form beside it, so
+ * the hit targets have to be the frames and the text boxes the page is made
+ * of. They live inside the canvas because a grid cell's box is laid out by
+ * CSS and cannot be computed from the spec by an overlay.
+ */
+export type CanvasEditing = {
+  onPickPhoto: (key: string, file: File) => void;
+  onClearPhoto: (key: string) => void;
+  onEditText: (id: string, value: string) => void;
+  /** Photo key or text id the customer is working on. */
+  activeKey?: string | null;
+  onActiveKeyChange?: (key: string | null) => void;
+  /** Flips once when stored work has loaded, so fields can be seeded. */
+  seeded?: boolean;
 };
 
 /**
@@ -85,16 +105,23 @@ function PlaceholderLabel({ s, text = "foto" }: { s: number; text?: string }) {
  */
 function Frame({
   slot,
+  slotKey,
   src,
   s,
   style,
+  editing,
 }: {
   slot: PhotoSlot;
+  slotKey: string;
   src?: string;
   s: number;
   style: CSSProperties;
+  editing?: CanvasEditing;
 }) {
   const stroke = slot.stroke ? slot.stroke * s : 0;
+  const picker = editing ? (
+    <PhotoPicker slotKey={slotKey} filled={Boolean(src)} s={s} editing={editing} />
+  ) : null;
 
   if (slot.path) {
     const [minX, minY, vbW, vbH] = slot.path.viewBox;
@@ -145,6 +172,7 @@ function Frame({
           )}
         </svg>
         {!src && <PlaceholderLabel s={s} />}
+        {picker}
       </div>
     );
   }
@@ -161,6 +189,7 @@ function Frame({
       <div style={frame}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="" className="h-full w-full object-cover" />
+        {picker}
       </div>
     );
   }
@@ -174,6 +203,7 @@ function Frame({
       }}
     >
       <PlaceholderLabel s={s} />
+      {picker}
     </div>
   );
 }
@@ -183,7 +213,17 @@ function Frame({
  * The gutter is not exposed by Canva's API — the value in the spec was
  * measured off two renders of page 4.
  */
-function Grid({ slot, photos, s }: { slot: PhotoSlot; photos: PageContent["photos"]; s: number }) {
+function Grid({
+  slot,
+  photos,
+  s,
+  editing,
+}: {
+  slot: PhotoSlot;
+  photos: PageContent["photos"];
+  s: number;
+  editing?: CanvasEditing;
+}) {
   const cells = gridCells(slot);
   const areas = slot.templateAreas;
 
@@ -202,19 +242,19 @@ function Grid({ slot, photos, s }: { slot: PhotoSlot; photos: PageContent["photo
         <Frame
           key={cell}
           slot={slot}
+          slotKey={cellKey(slot, cell)}
           src={photos?.[cellKey(slot, cell)]}
           s={s}
           style={{ position: "relative", gridArea: areas?.length ? cell : undefined }}
+          editing={editing}
         />
       ))}
     </div>
   );
 }
 
-function Text({ field, value, s }: { field: TextField; value?: string; s: number }) {
-  return (
-    <div
-      style={{
+export function textStyle(field: TextField, s: number): CSSProperties {
+  return {
         ...boxStyle(field, s),
         fontFamily: fontFor(field.fontRef),
         fontSize: primary(field.fontSize) * s,
@@ -231,10 +271,96 @@ function Text({ field, value, s }: { field: TextField; value?: string; s: number
         opacity: field.opacity ?? 1,
         whiteSpace: "pre-wrap",
         overflow: "visible",
-      }}
-    >
+  };
+}
+
+function Text({ field, value, s }: { field: TextField; value?: string; s: number }) {
+  return (
+    <div style={{ ...textStyle(field, s), pointerEvents: "none" }}>
       {value ?? field.placeholder}
     </div>
+  );
+}
+
+function EditableText({
+  field,
+  value,
+  s,
+  editing,
+  z,
+}: {
+  field: TextField;
+  value?: string;
+  s: number;
+  editing: CanvasEditing;
+  z: number;
+}) {
+  return (
+    <InlineText
+      fieldId={field.id}
+      initial={value ?? ""}
+      placeholder={field.placeholder}
+      seeded={editing.seeded ?? true}
+      style={{ ...textStyle(field, s), outline: "none", cursor: "text", zIndex: z }}
+      onChange={(next) => editing.onEditText(field.id, next)}
+      onFocus={() => editing.onActiveKeyChange?.(field.id)}
+      onBlur={() => editing.onActiveKeyChange?.(null)}
+    />
+  );
+}
+
+/** Click or drop a photo straight onto the frame it belongs in. */
+function PhotoPicker({
+  slotKey,
+  filled,
+  s,
+  editing,
+}: {
+  slotKey: string;
+  filled: boolean;
+  s: number;
+  editing: CanvasEditing;
+}) {
+  const active = editing.activeKey === slotKey;
+  return (
+    <label
+      className="kn-picker group absolute inset-0 cursor-pointer"
+      style={{ outline: active ? "2px solid var(--color-accent-deep)" : undefined }}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        const file = e.dataTransfer.files?.[0];
+        if (file?.type.startsWith("image/")) editing.onPickPhoto(slotKey, file);
+      }}
+    >
+      <input
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) editing.onPickPhoto(slotKey, file);
+          e.target.value = "";
+        }}
+        onFocus={() => editing.onActiveKeyChange?.(slotKey)}
+        onBlur={() => editing.onActiveKeyChange?.(null)}
+      />
+      <span className="absolute inset-0 bg-accent-deep/0 transition-colors group-hover:bg-accent-deep/25" />
+      {filled && (
+        <button
+          type="button"
+          aria-label="Foto verwijderen"
+          className="absolute right-1 top-1 hidden rounded-full bg-black/70 px-1.5 leading-none text-white group-hover:block"
+          style={{ fontSize: Math.max(9, 13 * s), paddingBottom: 2 }}
+          onClick={(e) => {
+            e.preventDefault();
+            editing.onClearPhoto(slotKey);
+          }}
+        >
+          ×
+        </button>
+      )}
+    </label>
   );
 }
 
@@ -246,9 +372,24 @@ function DecorGhost({ item, s }: { item: DecorItem; s: number }) {
         ...boxStyle(item, s),
         border: `1px dashed rgba(220,80,160,.45)`,
         background: "rgba(220,80,160,.06)",
+        pointerEvents: "none",
       }}
     />
   );
+}
+
+/**
+ * Stacking order for the editable fields on a page.
+ *
+ * Canva text boxes are often looser than the words in them, and text that
+ * runs past its box is still clickable in the browser, so a roomy field can
+ * swallow the clicks meant for a tight one beside it. Smallest box wins.
+ */
+function textStacking(page: TemplatePage): Record<string, number> {
+  const ranked = customerText(page)
+    .map((f) => ({ id: f.id, area: f.w_px * f.h_px }))
+    .sort((a, b) => b.area - a.area);
+  return Object.fromEntries(ranked.map((f, i) => [f.id, 20 + i]));
 }
 
 export default function TemplatePageCanvas({
@@ -257,6 +398,7 @@ export default function TemplatePageCanvas({
   width = 420,
   showSlotOutlines = false,
   showDecor = false,
+  editing,
 }: {
   page: TemplatePage;
   content?: PageContent;
@@ -264,9 +406,12 @@ export default function TemplatePageCanvas({
   showSlotOutlines?: boolean;
   /** Outline the artwork that has not been exported from Canva yet. */
   showDecor?: boolean;
+  /** Omit for a read-only page; pass handlers to edit on the page itself. */
+  editing?: CanvasEditing;
 }) {
   const s = scaleToWidth(width);
   const height = TEMPLATE.page.height_px * s;
+  const stacking = editing ? textStacking(page) : {};
 
   return (
     <div
@@ -281,20 +426,33 @@ export default function TemplatePageCanvas({
     >
       {page.photo_slots.map((slot) =>
         slot.cells?.length ? (
-          <Grid key={slot.id} slot={slot} photos={content.photos} s={s} />
+          <Grid key={slot.id} slot={slot} photos={content.photos} s={s} editing={editing} />
         ) : (
           <Frame
             key={slot.id}
             slot={slot}
+            slotKey={slot.id}
             src={content.photos?.[slot.id]}
             s={s}
             style={boxStyle(slot, s)}
+            editing={editing}
           />
         ),
       )}
-      {page.text_fields.map((field) => (
-        <Text key={field.id} field={field} value={content.texts?.[field.id]} s={s} />
-      ))}
+      {page.text_fields.map((field) =>
+        editing && field.role.startsWith("customer") ? (
+          <EditableText
+            key={field.id}
+            field={field}
+            value={content.texts?.[field.id]}
+            s={s}
+            editing={editing}
+            z={stacking[field.id] ?? 20}
+          />
+        ) : (
+          <Text key={field.id} field={field} value={content.texts?.[field.id]} s={s} />
+        ),
+      )}
       {showDecor && page.decor.map((item) => <DecorGhost key={item.id} item={item} s={s} />)}
       {showSlotOutlines &&
         customerText(page).map((field) => (

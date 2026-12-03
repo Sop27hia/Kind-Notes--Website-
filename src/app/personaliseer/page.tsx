@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import PersonalizeWizard from "@/components/personalize/PersonalizeWizard";
+import Editor from "@/components/editor/Editor";
+import { TEMPLATE } from "@/lib/template-spec";
 
 export const metadata: Metadata = {
   title: "Personaliseer je Birthday Magazine — Kind Notes",
   description:
-    "Kies een cover-stijl, upload foto's per rubriek en schrijf persoonlijke boodschappen — zie in real-time hoe je Birthday Magazine eruit gaat zien.",
+    "Zet je eigen foto's en woorden rechtstreeks op de pagina's van het Birthday Magazine, en zie meteen hoe het gedrukte magazine eruit komt te zien.",
 };
 
 export default function PersonalizePage() {
-  return <PersonalizeWizard />;
+  // Every page goes to the client: the add-on blocks can be switched on and
+  // off while editing, so the pages they bring have to be there already.
+  return <Editor pages={TEMPLATE.pages} />;
 }

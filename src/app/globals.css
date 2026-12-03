@@ -89,3 +89,25 @@ body {
   background: var(--color-accent);
   color: var(--color-ink);
 }
+
+/* Inline editing on the magazine page: an empty field still has to show the
+   customer what belongs there, without a second copy of the text in the DOM. */
+.kn-editable:empty::before {
+  content: attr(data-kn-placeholder);
+  opacity: 0.38;
+}
+
+.kn-editable:hover {
+  box-shadow: inset 0 0 0 1px rgba(241, 155, 206, 0.75);
+}
+
+.kn-editable:focus {
+  box-shadow: inset 0 0 0 2px var(--color-accent-deep);
+}
+
+/* Text the frame cannot hold. Canva clips it on export, so the editor has to
+   show the customer before it reaches the press. */
+.kn-editable[data-kn-overflow] {
+  box-shadow: inset 0 0 0 2px var(--color-accent-deep);
+  background: rgba(241, 155, 206, 0.16);
+}

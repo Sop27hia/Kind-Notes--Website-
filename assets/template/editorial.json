@@ -9,28 +9,34 @@
    ],
    "text": {
     "LBDPbD0jhX80VVkl": {
-     "role": "unclassified",
-     "placeholder": "Magazine"
+     "role": "fixed",
+     "placeholder": "Magazine",
+     "note": "masthead sub-label"
     },
     "LBdTN693Bk7tHXCm": {
-     "role": "unclassified",
-     "placeholder": "Birthday"
+     "role": "fixed",
+     "placeholder": "Birthday",
+     "note": "masthead"
     },
     "LBjh28816RZvwYkW": {
-     "role": "unclassified",
-     "placeholder": "Woman of the Year\n"
+     "role": "customer-field",
+     "placeholder": "Woman of the Year",
+     "note": "cover line"
     },
     "LB6NpkQSkLQYZ4nJ": {
-     "role": "unclassified",
-     "placeholder": "21  BirthdayEdition"
+     "role": "customer-field",
+     "placeholder": "21  Birthday\nEdition",
+     "note": "age + edition line"
     },
     "LBP6WN1F8ZLxvQdY": {
-     "role": "unclassified",
-     "placeholder": "July\n2025"
+     "role": "customer-field",
+     "placeholder": "July\n2025",
+     "note": "month and year on the cover"
     },
     "LBtChl789rjMPkMN": {
-     "role": "unclassified",
-     "placeholder": "Top 10 Reasons... she is the best "
+     "role": "customer-field",
+     "placeholder": "Top 10 Reasons... she is the best",
+     "note": "cover teaser"
     }
    },
    "slot_notes": {
@@ -45,16 +51,18 @@
    ],
    "text": {
     "LBgY23bZ9XdvctV1": {
-     "role": "unclassified",
+     "role": "fixed",
      "placeholder": "Happy Birthday"
     },
     "LBl64tJTKWVf16Nm": {
-     "role": "unclassified",
-     "placeholder": "Name Birthday Person"
+     "role": "customer-field",
+     "placeholder": "Naam van de jarige",
+     "note": "name"
     },
     "LBWmfT2g2dN08Nw2": {
-     "role": "unclassified",
-     "placeholder": "27   November  2004"
+     "role": "customer-field",
+     "placeholder": "27 november 2004",
+     "note": "date of birth"
     }
    },
    "slot_notes": {}
